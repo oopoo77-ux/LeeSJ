@@ -240,7 +240,9 @@
 
   @media(prefers-reduced-motion:reduce){ *{transition:none!important; animation:none!important;} }
 
-  .carousel{ display:flex; gap:12px; overflow-x:auto; scroll-snap-type:x mandatory; -webkit-overflow-scrolling:touch; padding-bottom:8px; scrollbar-width:none; }
+  .carousel{ display:flex; gap:12px; overflow-x:auto; scroll-snap-type:x mandatory; -webkit-overflow-scrolling:touch; padding-bottom:8px; scrollbar-width:none; cursor:grab; user-select:none; }
+  .carousel.dragging{ cursor:grabbing; scroll-snap-type:none; }
+  .carousel img{ -webkit-user-drag:none; }
   .carousel::-webkit-scrollbar{ display:none; }
   .carousel img{ flex:0 0 88% !important; width:88% !important; max-width:88% !important; height:auto; scroll-snap-align:center; }
   .carousel-hint{ font-size:12.5px; color:var(--ink-faint); text-align:center; margin:4px 0 8px; }
@@ -875,6 +877,30 @@
     consentRadio.classList.remove('checked');
     document.getElementById('receipt').classList.remove('show');
   };
+
+  /* 사진 캐러셀 마우스 드래그 */
+  document.querySelectorAll('.carousel').forEach(function(el){
+    let down=false, startX=0, startScroll=0;
+    el.querySelectorAll('img').forEach(function(img){ img.draggable=false; });
+    el.addEventListener('pointerdown', function(e){
+      if(e.pointerType!=='mouse') return;
+      down=true; startX=e.clientX; startScroll=el.scrollLeft;
+      el.classList.add('dragging'); el.setPointerCapture(e.pointerId);
+    });
+    el.addEventListener('pointermove', function(e){
+      if(!down) return;
+      el.scrollLeft = startScroll - (e.clientX - startX);
+    });
+    function endDrag(){ down=false; el.classList.remove('dragging'); }
+    el.addEventListener('pointerup', endDrag);
+    el.addEventListener('pointercancel', endDrag);
+    el.addEventListener('wheel', function(e){
+      if(Math.abs(e.deltaY) > Math.abs(e.deltaX)){
+        el.scrollLeft += e.deltaY;
+        e.preventDefault();
+      }
+    }, {passive:false});
+  });
 </script>
 </body>
 </html>
